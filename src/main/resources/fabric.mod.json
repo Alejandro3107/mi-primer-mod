@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"id": "mictlan_rpg",
+	"version": "${version}",
+	"name": "Mictlan RPG",
+	"description": "RPG de mitologia mexica: clase Guerrero, niveles y atributos.",
+	"license": "All-Rights-Reserved",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["com.mictlan.rpg.MictlanRpg"]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
