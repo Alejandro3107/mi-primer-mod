@@ -19,7 +19,8 @@ public class MictlanCliente implements ClientModInitializer {
 				crear("carrera", SDLScancode.SDL_SCANCODE_R, categoria),
 				crear("rugido", SDLScancode.SDL_SCANCODE_V, categoria),
 				crear("piel", SDLScancode.SDL_SCANCODE_Z, categoria),
-				crear("menu", SDLScancode.SDL_SCANCODE_K, categoria)
+				crear("menu", SDLScancode.SDL_SCANCODE_K, categoria),
+				crear("poder", SDLScancode.SDL_SCANCODE_B, categoria)
 		};
 		ClientTickEvents.END_CLIENT_TICK.register(cliente -> {
 			if (cliente.getConnection() == null) {

@@ -21,7 +21,7 @@ public final class Secretos {
 		BlockPos a = j.blockPosition();
 		if (cerca(a, c, 7, 1, -43, 1)) {
 			hallar(j, 0, "La cámara oculta de El Castillo",
-					"golden_sword[item_model=\"mictlan_rpg:cuchillo_obsidiana\",custom_name=\"Cuchillo de Obsidiana\",enchantments={\"minecraft:sharpness\":8},unbreakable={}]");
+					Armas.CUCHILLO);
 		}
 		if (cerca(a, c, 50, -8, 48, 2)) {
 			hallar(j, 1, "El tesoro del cenote sagrado",
@@ -29,7 +29,7 @@ public final class Secretos {
 		}
 		if (cerca(a, c, -64, 6, 24, 1)) {
 			hallar(j, 2, "El campeón del juego de pelota",
-					"slime_ball[item_model=\"mictlan_rpg:pelota_sagrada\",custom_name=\"Pelota Sagrada\",enchantments={\"minecraft:knockback\":5}]");
+					Armas.PELOTA);
 		}
 		if (cerca(a, c, -55, 9, -52, 1)) {
 			hallar(j, 3, "La cima del águila", "elytra[custom_name=\"Alas del Águila\"]");
@@ -62,7 +62,7 @@ public final class Secretos {
 			}
 		} else if (cerca(a, p, 0, 0, 0, 1)) {
 			hallar(j, 5, "El santuario perdido",
-					"mace[item_model=\"mictlan_rpg:mazo_sol\",custom_name=\"Mazo del Quinto Sol\",enchantments={\"minecraft:density\":4},unbreakable={}]");
+					Armas.MAZO_SOL);
 		}
 	}
 

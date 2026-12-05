@@ -45,6 +45,7 @@ public final class Comandos {
 				.then(forjar)
 				.then(accion("rastrear", Acciones::rastrear))
 				.then(accion("rumor", Acciones::rumor))
+				.then(accion("poder", Poderes::activar))
 				.then(accion("reinvocar", Mazmorra::reinvocar))
 				.then(mision)
 				.then(Commands.literal("encargo")

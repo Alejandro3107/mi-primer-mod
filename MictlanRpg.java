@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityCombatEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -21,6 +22,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
 
 public class MictlanRpg implements ModInitializer {
@@ -166,6 +168,13 @@ public class MictlanRpg implements ModInitializer {
 				Menu.npc(jugador, nombre);
 			}
 			return InteractionResult.SUCCESS;
+		});
+
+		AttackEntityCallback.EVENT.register((player, level, hand, entity, hitResult) -> {
+			if (player instanceof ServerPlayer jugador && entity instanceof LivingEntity objetivo) {
+				Poderes.golpe(jugador, objetivo);
+			}
+			return InteractionResult.PASS;
 		});
 
 		ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register((mundo, atacante, victima, fuenteDano) -> {

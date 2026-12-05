@@ -59,8 +59,9 @@ public final class Menu {
 		if (h.aranas() >= 0) {
 			t.append("\nArañas: ").append(h.aranas()).append("/").append(Historia.META_ARANAS);
 		}
-		t.append("\nTeclas: R carrera, V rugido, Z piel, K menú");
+		t.append("\nTeclas: R carrera, V rugido, Z piel, B arma, K menú");
 		t.append("\nSecretos: ").append(Secretos.encontrados(jugador)).append("/").append(Secretos.TOTAL);
+		b.add(boton("Poder del arma (B)", "mictlan poder"));
 		b.add(boton("+1 Fuerza", "mictlan subir fuerza"));
 		b.add(boton("+1 Vitalidad", "mictlan subir vitalidad"));
 		b.add(boton("+1 Agilidad", "mictlan subir agilidad"));

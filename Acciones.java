@@ -99,20 +99,20 @@ public final class Acciones {
 
 	private static void premio(ServerPlayer jugador, int etapa) {
 		String[][] premios = {
-				{"iron_sword[item_model=\"mictlan_rpg:macuahuitl\",custom_name=\"Macuahuitl\",enchantments={\"minecraft:sharpness\":2},unbreakable={}]",
+				{Armas.MACUAHUITL,
 						"iron_chestplate", "bread 16"},
-				{"bow[item_model=\"mictlan_rpg:arco_mixcoatl\",custom_name=\"Arco de Mixcóatl\",enchantments={\"minecraft:power\":3,\"minecraft:infinity\":1}]",
+				{Armas.ARCO_MIXCOATL,
 						"arrow 1", "iron_helmet", "iron_leggings", "iron_boots"},
-				{"trident[item_model=\"mictlan_rpg:lanza_tlaloc\",custom_name=\"Lanza de Tláloc\",enchantments={\"minecraft:loyalty\":3,\"minecraft:impaling\":3}]"},
-				{"diamond_axe[item_model=\"mictlan_rpg:hacha_huitzilopochtli\",custom_name=\"Hacha de Huitzilopochtli\",enchantments={\"minecraft:sharpness\":4}]",
+				{Armas.LANZA_TLALOC},
+				{Armas.HACHA,
 						"diamond_chestplate[enchantments={\"minecraft:protection\":2}]"},
-				{"diamond_helmet[custom_name=\"Yelmo de la Tierra\",enchantments={\"minecraft:protection\":4}]",
+				{Armas.GARRA, "diamond_helmet[custom_name=\"Yelmo de la Tierra\",enchantments={\"minecraft:protection\":4}]",
 						"diamond_leggings[enchantments={\"minecraft:protection\":3}]",
 						"diamond_boots[enchantments={\"minecraft:protection\":3}]"},
-				{"netherite_axe[item_model=\"mictlan_rpg:filo_espejo\",custom_name=\"Filo del Espejo Humeante\",enchantments={\"minecraft:sharpness\":5}]",
+				{Armas.FILO_ESPEJO,
 						"netherite_chestplate[custom_name=\"Coraza de las Sombras\",enchantments={\"minecraft:protection\":4}]",
 						"enchanted_golden_apple 2"},
-				{"netherite_sword[item_model=\"mictlan_rpg:macuahuitl_sol\",custom_name=\"Macuahuitl del Sol\",enchantments={\"minecraft:sharpness\":7,\"minecraft:fire_aspect\":2},unbreakable={}]",
+				{Armas.MACUAHUITL_SOL,
 						"totem_of_undying"}
 		};
 		for (String objeto : premios[etapa]) {
@@ -161,13 +161,14 @@ public final class Acciones {
 		Menu.npc(jugador, caza ? "Balam" : "Nicté");
 	}
 
-	/** 0 carrera, 1 rugido, 2 piel de obsidiana, 3 menú. */
+	/** 0 carrera, 1 rugido, 2 piel de obsidiana, 3 menú, 4 poder del arma. */
 	public static void tecla(ServerPlayer jugador, int accion) {
 		switch (accion) {
 			case 0 -> habilidad(jugador, "carrera");
 			case 1 -> habilidad(jugador, "rugido");
 			case 2 -> habilidad(jugador, "piel");
 			case 3 -> Menu.principal(jugador);
+			case 4 -> Poderes.activar(jugador);
 			default -> {
 			}
 		}
