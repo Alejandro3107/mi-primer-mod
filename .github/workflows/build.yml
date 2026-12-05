@@ -6,6 +6,48 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Ordenar los archivos sueltos
+        shell: python
+        run: |
+          import json, os, re, shutil, subprocess
+          R = 'src/main/resources/'
+          M = R + 'assets/mictlan_rpg/'
+          fijos = {'fabric.mod.json': R + 'fabric.mod.json',
+                   'acceso.json': R + 'data/mictlan_rpg/dialog/acceso.json',
+                   'quick_actions.json': R + 'data/minecraft/tags/dialog/quick_actions.json',
+                   'pause_screen_additions.json': R + 'data/minecraft/tags/dialog/pause_screen_additions.json',
+                   'jungle.png': R + 'assets/minecraft/textures/entity/villager/type/jungle.png'}
+          def fecha(f):
+              return int(subprocess.check_output(['git', 'log', '-1', '--format=%ct', '--', f]) or 0)
+          elegidos = {}
+          for f in sorted(os.listdir('.')):
+              if not os.path.isfile(f):
+                  continue
+              n = re.sub(r' \(\d+\)(?=\.)', '', f)
+              if n.endswith('.java'):
+                  d = 'src/main/java/com/mictlan/rpg/' + n
+              elif n in fijos:
+                  d = fijos[n]
+              elif n in ('en_us.json', 'es_es.json', 'es_mx.json'):
+                  d = M + 'lang/' + n
+              elif n.endswith('.png'):
+                  d = M + 'textures/item/' + n
+              elif n.endswith('.json'):
+                  datos = json.load(open(f, encoding='utf-8'))
+                  d = M + ('items/' if 'model' in datos else 'models/item/') + n
+              else:
+                  continue
+              t = fecha(f)
+              if d not in elegidos or t > elegidos[d][0]:
+                  elegidos[d] = (t, f)
+          for d, (t, f) in elegidos.items():
+              if os.path.exists(d) and fecha(d) > t:
+                  continue
+              os.makedirs(os.path.dirname(d), exist_ok=True)
+              shutil.copy(f, d)
+          print(len(elegidos), 'archivos ordenados')
       - uses: actions/setup-java@v5
         with:
           java-version: '25'
@@ -14,6 +56,8 @@ jobs:
         with:
           gradle-version: '9.8.2'
       - run: gradle build --stacktrace
+      - name: Comprobar que el jar lleva las texturas
+        run: unzip -l build/libs/mictlan-rpg-*.jar | grep villager/type/jungle.png
       - uses: actions/upload-artifact@v7
         with:
           name: mod
