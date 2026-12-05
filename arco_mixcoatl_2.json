@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/handheld",
+ "textures": {
+  "layer0": "mictlan_rpg:item/arco_mixcoatl_2"
+ }
+}

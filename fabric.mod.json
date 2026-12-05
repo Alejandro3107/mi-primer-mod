@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "mictlan_rpg",
+  "version": "${version}",
+  "name": "Mictlan RPG",
+  "description": "RPG de mitologia mexica: ciudad en la jungla, texturas, teclas, mazmorras y jefes.",
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.mictlan.rpg.MictlanRpg"
+    ],
+    "client": [
+      "com.mictlan.rpg.MictlanCliente"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
