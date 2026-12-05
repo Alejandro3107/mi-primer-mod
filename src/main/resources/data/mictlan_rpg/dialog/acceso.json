@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:multi_action",
+  "title": "Mictlán RPG",
+  "pause": false,
+  "actions": [
+    { "label": "Abrir menú del guerrero", "width": 220, "action": { "type": "minecraft:run_command", "command": "mictlan menu" } }
+  ],
+  "columns": 1,
+  "exit_action": { "label": "Cerrar" }
+}

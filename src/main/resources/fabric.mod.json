@@ -3,7 +3,7 @@
 	"id": "mictlan_rpg",
 	"version": "${version}",
 	"name": "Mictlan RPG",
-	"description": "RPG de mitologia mexica: clase Guerrero, niveles y atributos.",
+	"description": "RPG de mitologia mexica: Chichen Itza, misiones, jefes y menu.",
 	"license": "All-Rights-Reserved",
 	"environment": "*",
 	"entrypoints": {
