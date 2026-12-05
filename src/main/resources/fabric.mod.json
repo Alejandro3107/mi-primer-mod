@@ -3,7 +3,7 @@
 	"id": "mictlan_rpg",
 	"version": "${version}",
 	"name": "Mictlan RPG",
-	"description": "RPG de mitologia mexica: Chichen Itza, misiones, jefes y menu.",
+	"description": "RPG de mitologia mexica: ciudad, portales, mazmorras, jefes y secretos.",
 	"license": "All-Rights-Reserved",
 	"environment": "*",
 	"entrypoints": {

@@ -26,7 +26,7 @@ public final class Menu {
 		String dialogo = "{type:\"minecraft:multi_action\",title:" + texto(titulo)
 				+ ",pause:false,body:[{type:\"minecraft:plain_message\",width:300,contents:" + texto(cuerpo)
 				+ "}],actions:[" + String.join(",", botones) + "],columns:2,exit_action:{label:\"Cerrar\"}}";
-		Mundo.ejecutar(jugador.level().getServer(),
+		Obra.ejecutar(jugador.level().getServer(),
 				"dialog show " + jugador.getScoreboardName() + " " + dialogo);
 	}
 
@@ -35,8 +35,8 @@ public final class Menu {
 		List<String> b = new ArrayList<>();
 		if (!d.guerrero()) {
 			b.add(boton("Ser Guerrero Jaguar", "mictlan elegir guerrero"));
-			abrir(jugador, "Mictlán RPG", "Elige tu clase para comenzar.\nSe construirá Chichén Itzá donde estás parado: "
-					+ "usa un mundo nuevo o un terreno sin construcciones tuyas.", b);
+			abrir(jugador, "Mictlán RPG", "Elige tu clase para comenzar.\nSe construirá una ciudad de 121 x 121 bloques donde estás parado: "
+					+ "usa un mundo nuevo y un terreno plano.", b);
 			return;
 		}
 		Historia h = MictlanRpg.historia(jugador);
@@ -59,15 +59,23 @@ public final class Menu {
 		if (h.aranas() >= 0) {
 			t.append("\nArañas: ").append(h.aranas()).append("/").append(Historia.META_ARANAS);
 		}
+		t.append("\nSecretos: ").append(Secretos.encontrados(jugador)).append("/").append(Secretos.TOTAL);
 		b.add(boton("+1 Fuerza", "mictlan subir fuerza"));
 		b.add(boton("+1 Vitalidad", "mictlan subir vitalidad"));
 		b.add(boton("+1 Agilidad", "mictlan subir agilidad"));
 		b.add(boton("Carrera del jaguar (nv 2)", "mictlan habilidad carrera"));
 		b.add(boton("Rugido de guerra (nv 5)", "mictlan habilidad rugido"));
-		if (MictlanRpg.ciudad(jugador.level().getServer()) == null) {
+		if (MictlanRpg.dentro(jugador) > 0) {
+			if (h.activa() && !h.lista()) {
+				b.add(boton("Reinvocar jefe", "mictlan reinvocar"));
+			}
+		} else if (MictlanRpg.ciudad(jugador.level().getServer()) == null) {
 			b.add(boton("Fundar Chichén Itzá aquí", "mictlan fundar"));
 		} else {
 			b.add(boton("Viajar a Chichén Itzá", "mictlan viajar"));
+			if (!h.terminada() && h.activa() && !h.lista() && h.actual().jefe() != null) {
+				b.add(boton("Rastrear portal", "mictlan rastrear"));
+			}
 		}
 		abrir(jugador, "Guerrero Jaguar", t.toString(), b);
 	}
@@ -90,7 +98,7 @@ public final class Menu {
 			} else if (h.activa()) {
 				t = h.actual().texto() + "\n\nProgreso: " + h.progreso() + "/" + h.actual().meta();
 				if (h.actual().jefe() != null) {
-					b.add(boton("Llamar al jefe otra vez", "mictlan mision jefe"));
+					b.add(boton("Rastrear portal", "mictlan rastrear"));
 				}
 			} else {
 				t = h.actual().titulo() + "\n\n" + h.actual().texto() + "\nRecompensa: " + h.actual().xp() + " XP";
@@ -99,6 +107,15 @@ public final class Menu {
 		} else if (nombre.equals("Balam")) {
 			t = "Cazador: derrota " + Historia.META_CAZA + " monstruos. Recompensa: 80 XP y carne cocinada.";
 			b.add(secundaria("caza", h.caza(), Historia.META_CAZA));
+			b.add(boton("Escuchar un rumor", "mictlan rumor"));
+		} else if (nombre.equals("Tonatiuh")) {
+			t = "Herrero: forjo armas para guerreros que han demostrado su valor.";
+			for (int i = 0; i < Armeria.CATALOGO.length; i++) {
+				Armeria a = Armeria.CATALOGO[i];
+				if (!MictlanRpg.tieneLogro(jugador, 10 + i)) {
+					b.add(boton(a.nombre() + " (nv " + a.nivel() + ")", "mictlan forjar " + (i + 1)));
+				}
+			}
 		} else {
 			t = "Curandera: derrota " + Historia.META_ARANAS + " arañas. Recompensa: 70 XP y una manzana dorada.";
 			b.add(secundaria("aranas", h.aranas(), Historia.META_ARANAS));

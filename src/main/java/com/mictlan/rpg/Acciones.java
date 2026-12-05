@@ -28,16 +28,18 @@ public final class Acciones {
 		BlockPos aqui = jugador.blockPosition();
 		BlockPos centro = new BlockPos(aqui.getX(), aqui.getY() - 1, aqui.getZ());
 		MictlanRpg.guardarCiudad(s, centro);
-		Mundo.viajar(s, jugador, centro);
+		Mundo.viajar(jugador, centro);
 		Mundo.construir(s, centro);
+		Mundo.viajar(jugador, centro);
 		Comandos.decir(jugador, "Bienvenido a Chichén Itzá. Habla con Itzel (clic derecho).");
 	}
 
 	public static void viajar(ServerPlayer jugador) {
-		MinecraftServer s = jugador.level().getServer();
-		BlockPos c = MictlanRpg.ciudad(s);
-		if (c != null && MictlanRpg.datos(jugador).guerrero()) {
-			Mundo.viajar(s, jugador, c);
+		BlockPos c = MictlanRpg.ciudad(jugador.level().getServer());
+		if (MictlanRpg.dentro(jugador) > 0) {
+			Comandos.decir(jugador, "No puedes viajar desde una mazmorra.");
+		} else if (c != null && MictlanRpg.datos(jugador).guerrero()) {
+			Mundo.viajar(jugador, c);
 		}
 	}
 
@@ -55,20 +57,14 @@ public final class Acciones {
 		if (!enCiudad(jugador)) {
 			return;
 		}
-		MinecraftServer s = jugador.level().getServer();
 		Historia h = MictlanRpg.historia(jugador);
 		if (h.terminada()) {
 			return;
 		}
-		Jefe jefe = h.actual().jefe();
 		if (accion.equals("aceptar") && !h.activa()) {
 			MictlanRpg.guardarHistoria(jugador, h.aceptar());
 			Comandos.decir(jugador, "Misión aceptada: " + h.actual().titulo());
-			if (jefe != null) {
-				Mundo.invocarJefe(s, MictlanRpg.ciudad(s), jefe);
-			}
-		} else if (accion.equals("jefe") && h.activa() && !h.lista() && jefe != null) {
-			Mundo.invocarJefe(s, MictlanRpg.ciudad(s), jefe);
+			rastrear(jugador);
 		} else if (accion.equals("entregar") && h.lista()) {
 			MictlanRpg.guardarHistoria(jugador, h.avanzar());
 			MictlanRpg.darXp(jugador, h.actual().xp());
@@ -78,22 +74,70 @@ public final class Acciones {
 		Menu.npc(jugador, "Itzel");
 	}
 
-	private static void premio(ServerPlayer jugador, int etapa) {
-		String objeto = switch (etapa) {
-			case 0 -> "iron_sword[custom_name=\"Macuahuitl\",enchantments={\"minecraft:sharpness\":2},unbreakable={}]";
-			case 1 -> "bow[custom_name=\"Arco de Mixcóatl\",enchantments={\"minecraft:power\":3,\"minecraft:infinity\":1}]";
-			case 2 -> "trident[custom_name=\"Lanza de Tláloc\",enchantments={\"minecraft:loyalty\":3}]";
-			case 3 -> "diamond_axe[custom_name=\"Hacha de Huitzilopochtli\",enchantments={\"minecraft:sharpness\":4}]";
-			default -> "netherite_sword[custom_name=\"Macuahuitl del Sol\",enchantments={\"minecraft:sharpness\":5,\"minecraft:fire_aspect\":2},unbreakable={}]";
-		};
-		dar(jugador, objeto + " 1");
-		if (etapa == 1) {
-			dar(jugador, "arrow 1");
+	public static void rastrear(ServerPlayer jugador) {
+		BlockPos c = MictlanRpg.ciudad(jugador.level().getServer());
+		Historia h = MictlanRpg.historia(jugador);
+		if (c == null || h.terminada() || !h.activa() || h.actual().jefe() == null || h.lista()) {
+			return;
+		}
+		BlockPos a = jugador.blockPosition();
+		Comandos.decir(jugador, "El portal de " + h.actual().jefe().nombre() + " está "
+				+ Geo.pista(a.getX(), a.getZ(), Geo.destino(c.getX(), c.getZ(), h.etapa())) + ".");
+	}
+
+	public static void rumor(ServerPlayer jugador) {
+		BlockPos c = MictlanRpg.ciudad(jugador.level().getServer());
+		if (c != null) {
+			BlockPos a = jugador.blockPosition();
+			Comandos.decir(jugador, "Dicen que hay un santuario olvidado "
+					+ Geo.pista(a.getX(), a.getZ(), Geo.destino(c.getX(), c.getZ(), Geo.SANTUARIO))
+					+ "... y que la cara norte de El Castillo esconde algo.");
 		}
 	}
 
-	private static void dar(ServerPlayer jugador, String objeto) {
-		Mundo.ejecutar(jugador.level().getServer(), "give " + jugador.getScoreboardName() + " minecraft:" + objeto);
+	private static void premio(ServerPlayer jugador, int etapa) {
+		String[][] premios = {
+				{"iron_sword[custom_name=\"Macuahuitl\",enchantments={\"minecraft:sharpness\":2},unbreakable={}]",
+						"iron_chestplate", "bread 16"},
+				{"bow[custom_name=\"Arco de Mixcóatl\",enchantments={\"minecraft:power\":3,\"minecraft:infinity\":1}]",
+						"arrow 1", "iron_helmet", "iron_leggings", "iron_boots"},
+				{"trident[custom_name=\"Lanza de Tláloc\",enchantments={\"minecraft:loyalty\":3,\"minecraft:impaling\":3}]"},
+				{"diamond_axe[custom_name=\"Hacha de Huitzilopochtli\",enchantments={\"minecraft:sharpness\":4}]",
+						"diamond_chestplate[enchantments={\"minecraft:protection\":2}]"},
+				{"diamond_helmet[custom_name=\"Yelmo de la Tierra\",enchantments={\"minecraft:protection\":4}]",
+						"diamond_leggings[enchantments={\"minecraft:protection\":3}]",
+						"diamond_boots[enchantments={\"minecraft:protection\":3}]"},
+				{"netherite_axe[custom_name=\"Filo del Espejo Humeante\",enchantments={\"minecraft:sharpness\":5}]",
+						"netherite_chestplate[custom_name=\"Coraza de las Sombras\",enchantments={\"minecraft:protection\":4}]",
+						"enchanted_golden_apple 2"},
+				{"netherite_sword[custom_name=\"Macuahuitl del Sol\",enchantments={\"minecraft:sharpness\":7,\"minecraft:fire_aspect\":2},unbreakable={}]",
+						"totem_of_undying"}
+		};
+		for (String objeto : premios[etapa]) {
+			dar(jugador, objeto);
+		}
+		dar(jugador, "golden_apple " + (2 + etapa));
+	}
+
+	static void dar(ServerPlayer jugador, String objeto) {
+		Obra.ejecutar(jugador.level().getServer(), "give " + jugador.getScoreboardName() + " minecraft:" + objeto);
+	}
+
+	public static void forjar(ServerPlayer jugador, int i) {
+		if (!enCiudad(jugador)) {
+			return;
+		}
+		Armeria a = Armeria.CATALOGO[i];
+		if (MictlanRpg.datos(jugador).nivel() < a.nivel()) {
+			Comandos.decir(jugador, "Necesitas nivel " + a.nivel() + ".");
+		} else if (!MictlanRpg.tieneLogro(jugador, 10 + i)) {
+			MictlanRpg.marcarLogro(jugador, 10 + i);
+			dar(jugador, a.objeto());
+			Comandos.decir(jugador, "Tonatiuh te entrega: " + a.nombre());
+		} else {
+			Comandos.decir(jugador, "Ya recibiste esa arma.");
+		}
+		Menu.npc(jugador, "Tonatiuh");
 	}
 
 	public static void encargo(ServerPlayer jugador, String id) {
@@ -136,12 +180,12 @@ public final class Acciones {
 		ESPERAS.put(clave, ahora + ESPERA_TICKS);
 		String n = jugador.getScoreboardName();
 		if (carrera) {
-			Mundo.ejecutar(s, "effect give " + n + " minecraft:speed 6 3 true");
-			Mundo.ejecutar(s, "effect give " + n + " minecraft:jump_boost 6 1 true");
+			Obra.ejecutar(s, "effect give " + n + " minecraft:speed 6 3 true");
+			Obra.ejecutar(s, "effect give " + n + " minecraft:jump_boost 6 1 true");
 		} else {
-			Mundo.ejecutar(s, "effect give " + n + " minecraft:strength 10 1");
+			Obra.ejecutar(s, "effect give " + n + " minecraft:strength 10 1");
 			for (String efecto : new String[] {"weakness", "slowness"}) {
-				Mundo.ejecutar(s, "execute at " + n + " run effect give @e[type=!minecraft:player,type=!minecraft:villager,distance=..8] minecraft:"
+				Obra.ejecutar(s, "execute at " + n + " run effect give @e[type=!minecraft:player,type=!minecraft:villager,distance=..8] minecraft:"
 						+ efecto + " 8 1");
 			}
 		}

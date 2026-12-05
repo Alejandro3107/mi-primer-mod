@@ -22,8 +22,14 @@ public final class Comandos {
 			subir.then(accion(atributo.name().toLowerCase(Locale.ROOT), j -> subir(j, atributo)));
 		}
 		LiteralArgumentBuilder<CommandSourceStack> mision = Commands.literal("mision");
-		for (String a : new String[] {"aceptar", "entregar", "jefe"}) {
+		for (String a : new String[] {"aceptar", "entregar"}) {
 			mision.then(accion(a, j -> Acciones.mision(j, a)));
+		}
+
+		LiteralArgumentBuilder<CommandSourceStack> forjar = Commands.literal("forjar");
+		for (int i = 0; i < Armeria.CATALOGO.length; i++) {
+			int indice = i;
+			forjar.then(accion(Integer.toString(i + 1), j -> Acciones.forjar(j, indice)));
 		}
 
 		dispatcher.register(Commands.literal("mictlan")
@@ -36,6 +42,10 @@ public final class Comandos {
 				.then(accion("fundar", Acciones::fundar))
 				.then(accion("viajar", Acciones::viajar))
 				.then(subir)
+				.then(forjar)
+				.then(accion("rastrear", Acciones::rastrear))
+				.then(accion("rumor", Acciones::rumor))
+				.then(accion("reinvocar", Mazmorra::reinvocar))
 				.then(mision)
 				.then(Commands.literal("encargo")
 						.then(accion("caza", j -> Acciones.encargo(j, "caza")))
